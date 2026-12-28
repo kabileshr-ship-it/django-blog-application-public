@@ -1,0 +1,28 @@
+{% extends "blog/base.html" %}
+
+{% block content %}
+<div class="content-section">
+    <h1>{{post.title}}</h1>
+    <p>{{post.content}}</p>
+    <hr>
+    <div class="post-footer-row">
+        <small>{{post.created_at}}</small>
+        <div class="post-actions">
+            {% if user.is_authenticated and user == post.author %}
+                <a href="{% url 'post-update' post.pk %}" class="btn-edit">Edit</a>
+                <a href="{% url 'post-delete' post.pk %}" class="btn-delete">Delete</a>
+            {% endif %}
+            <a href="{% url 'home' %}" class="btn-cancel">Return Home</a>
+        </div>
+    </div>
+    {% if user.is_authenticated and post.author %}
+        <p>
+            By <a href="{% url 'user-profile' post.author.username %}">
+                {{ post.author.username }}
+            </a>
+        </p>
+    {% endif %}
+</div>
+
+
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "blog/base.html" %}
+
+{% load crispy_forms_tags %}
+
+{% block content %}
+<div class="content-section">
+    {% if profile.image %}
+        <img src="{{ profile.image.url }}"
+             alt="{{ profile_user.username }}'s profile picture"
+             width="120" height="120"
+             style="object-fit: cover; border-radius: 50%;">
+    {% endif %}
+
+    <h2>{{ profile_user.username }}</h2>
+
+    {% if profile.pronouns %}
+        <p>Pronouns: {{ profile.pronouns }}</p>
+    {% endif %}
+
+    {% if profile.bio %}
+        <p>{{ profile.bio }}</p>
+    {% endif %}
+
+    {% if user == profile_user %}
+        <a href="{% url 'profile-edit' %}" class="auth-button">Edit Profile</a>
+    {% endif %}
+</div>
+{% endblock %}

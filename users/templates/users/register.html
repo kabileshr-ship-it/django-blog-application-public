@@ -1,0 +1,23 @@
+{%extends "blog/base.html" %}
+
+{% load crispy_forms_tags %}
+
+{%block content%}
+<div class="content-section">
+    <form method="post">
+        {% csrf_token %}
+        <fieldset class="form-group">
+            <legend class="border-bottom mb-4">Join Now</legend>
+            {{form|crispy}}
+        </fieldset>
+        <div class="form-group">
+            <button class="auth-button auth-submit" type="submit">Sign Up</button>
+        </div>
+    </form>
+    <p class="auth-footer">
+        <small>Already have an account?<a class="auth-button auth-link" href="{% url 'login' %}">Sign In</a></small>
+    </p>
+
+</div>
+
+{%endblock%}

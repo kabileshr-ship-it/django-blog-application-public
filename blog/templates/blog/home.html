@@ -1,0 +1,96 @@
+{% extends "blog/base.html" %}
+
+
+
+
+
+{%block content%}
+<style>
+    .post-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.btn-edit {
+    background-color: #008000;
+    color: #090d16;
+    padding: 6px 14px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.btn-edit:hover {
+    background-color: #93c5fd;
+}
+
+.btn-delete {
+    background-color: #dc2626;
+    color: #ffffff;
+    padding: 6px 14px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.btn-delete:hover {
+    background-color: #b91c1c;
+}
+
+.display-4 {
+    position: relative;
+    isolation: isolate;
+    display: inline-block;
+    color: #008000;
+    padding: 0.1em 0.2em;
+}
+
+.display-4::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 20% -0.15em;
+    background: rgba(0, 0, 0, 0.75);
+    filter: blur(8px);
+    border-radius: 0.4em;
+}
+</style>
+<div class="row mb-4">
+    <div class="col">
+        <h1 class="display-4">My Posts</h1>
+    </div>
+    <div class="col text-end">
+        <a href="{%url 'post-create'%}" class="btn btn-create">Create New Post</a>
+    </div>
+</div>
+<div>
+    {% for post in posts %}
+    <div class="col-md-6 mb-4">
+        <div class="content-section">
+            <h2>
+                <a href="{% url 'post-detail' post.pk %}">{{post.title}}</a>
+            </h2>
+            <p>{{post.content}}</p>
+            <div class="d-flex justify-content-between align-items-center">
+                 <small>{{post.created_at}}</small>
+                 {% if user.is_authenticated and user == post.author %}
+                 <div class="post-actions">
+                    <a href="{% url 'post-update' post.pk %}" class="btn btn-sm btn-edit">Edit</a>
+                    <a href="{% url 'post-delete' post.pk %}" class="btn btn-sm btn-delete">Delete</a>
+                 </div>
+                 {% endif %}  
+            </div> 
+            {% if user.is_authenticated and post.author %}
+            <p>
+                By <a href="{% url 'user-profile' post.author.username %}">
+                    {{ post.author.username }}
+                </a>
+            </p>
+            {% endif %}          
+        </div>
+    </div>
+    {%endfor%}
+</div>
+
+{%endblock%}

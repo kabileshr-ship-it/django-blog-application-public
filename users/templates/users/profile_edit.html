@@ -1,0 +1,94 @@
+{% extends "blog/base.html" %}
+{% load crispy_forms_tags %}
+
+{% block content %}
+<div class="content-section">
+    <h1>Edit Profile</h1>
+
+    <form id="profile-form"
+          method="post"
+          enctype="multipart/form-data"
+          class="profile-edit-form">
+        {% csrf_token %}
+        {{ form|crispy }}
+
+        <div class="form-actions">
+            <button type="submit" class="auth-button">Save Changes</button>
+            <a href="{% url 'profile' %}" class="btn-cancel">Cancel</a>
+        </div>
+    </form>
+</div>
+<img id="profile-preview"
+     alt="Profile picture preview"
+     style="display: none; max-width: 100%; max-height: 400px;">
+<link
+    href="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.css"
+    rel="stylesheet"
+/>
+<script src="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const fileInput = document.querySelector('input[type="file"]');
+    const preview = document.getElementById("profile-preview");
+    const form = document.getElementById("profile-form");
+    let cropper = null;
+
+    fileInput.addEventListener("change", function () {
+        const file = this.files[0];
+
+        if (!file) {
+            return;
+        }
+
+        preview.style.display = "block";
+
+        if (cropper) {
+            cropper.destroy();
+        }
+
+        preview.src = URL.createObjectURL(file);
+
+        preview.onload = function () {
+            URL.revokeObjectURL(preview.src);
+            cropper = new Cropper(preview, {
+                aspectRatio: 1,
+                viewMode: 1,
+                autoCropArea: 1,
+                movable: true,
+                zoomable: true,
+                scalable: false,
+                rotatable: false,
+            });
+        };
+    });
+
+    form.addEventListener("submit", function (event) {
+        if (!cropper) {
+            return;
+        }
+
+        event.preventEventDefault();
+        event.preventDefault();
+
+        cropper.getCroppedCanvas({
+            width: 400,
+            height: 400,
+            imageSmoothingEnabled: true,
+            imageSmoothingQuality: "high",
+        }).toBlob(function (blob) {
+            const croppedFile = new File(
+                [blob],
+                "profile-picture.jpg",
+                { type: "image/jpeg" }
+            );
+
+            const transfer = new DataTransfer();
+            transfer.items.add(croppedFile);
+            fileInput.files = transfer.files;
+
+            form.submit();
+        }, "image/jpeg", 0.9);
+    });
+});
+</script>
+{% endblock %}

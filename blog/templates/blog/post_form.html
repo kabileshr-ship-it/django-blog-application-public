@@ -1,0 +1,42 @@
+{% extends "blog/base.html" %}
+
+{% block content %}
+<div class="content-section">
+    <h1 class="mb-4">{% if object %}Edit Post{% else %}New Post{% endif %}</h1>
+    <style>
+        form input[type="text"],
+        form textarea {
+            width: 100%;
+            max-width: 600px;
+            padding: 10px 12px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+
+        form textarea {
+            min-height: 220px;
+            resize: vertical;
+        }
+    </style>
+    <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+            <div class="mb-3">
+                <label for="{{field.id_for_label}}">{{field.label}}</label>
+                {%if field.name == 'content' %}
+                    <textarea name="{{field.name}}" class="form-control" placeholder="Add your thoughts">{{field.value|default_if_none:''}}</textarea>
+                 {% else %}
+                    <input type="{{field.field.widget.input_type}}" name="{{field.name}}" value="{{field.value|default_if_none:''}}" placeholder="Give any title">
+                {% endif %}  
+                {% if field.errors %}
+                    <div class="text-danger small mt-1">{{field.errors}}</div>
+                {% endif %}          
+            </div>
+        {% endfor %}
+        <div>
+            <button type="submit" class="btn btn-save">{% if object %}Update Post{% else %}Save Post{% endif %}</button>
+            <a href="{% url 'home' %}" class="btn btn-cancel">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
