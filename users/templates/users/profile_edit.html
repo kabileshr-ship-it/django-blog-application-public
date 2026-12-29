@@ -55,7 +55,9 @@ document.addEventListener("DOMContentLoaded", function () {
             cropper = new Cropper(preview, {
                 aspectRatio: 1,
                 viewMode: 1,
-                autoCropArea: 1,
+                autoCropArea: 0.8,
+                cropBoxMovable: true,
+                cropBoxResizable: true,
                 movable: true,
                 zoomable: true,
                 scalable: false,
