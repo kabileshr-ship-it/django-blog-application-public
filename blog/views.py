@@ -4,12 +4,35 @@ from django.views.generic import CreateView, UpdateView, DeleteView
 from django.urls import reverse_lazy
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.core.paginator import Paginator
+from django.db.models import Q
 
 # @app.route('/')
 @login_required
 def home(request):
-    posts = Post.objects.all()
-    return render(request, "blog/home.html", {"posts": posts})
+    query = request.GET.get("q", "").strip()
+    posts = Post.objects.select_related("author").order_by("-created_at")
+
+    if query:
+        posts = posts.filter(
+            Q(title__icontains=query)
+            | Q(content__icontains=query)
+            | Q(author__username__icontains=query)
+        )
+
+    paginator = Paginator(posts, 5)
+    page_obj = paginator.get_page(request.GET.get("page"))
+
+    return render(
+        request,
+        "blog/home.html",
+        {
+            "posts": page_obj.object_list,
+            "page_obj": page_obj,
+            "is_paginated": page_obj.has_other_pages(),
+            "query": query,
+        },
+    )
 
 
 #View Details
