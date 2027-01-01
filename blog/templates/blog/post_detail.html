@@ -4,6 +4,22 @@
 <div class="content-section">
     <h1>{{post.title}}</h1>
     <p>{{post.content}}</p>
+    {% if post.categories.exists %}
+        <p>
+            Categories:
+            {% for category in post.categories.all %}
+                <a href="{% url 'home' %}?category={{ category.pk }}">{{ category.name }}</a>{% if not forloop.last %}, {% endif %}
+            {% endfor %}
+        </p>
+    {% endif %}
+    {% if post.tags.exists %}
+        <p>
+            Tags:
+            {% for tag in post.tags.all %}
+                <a href="{% url 'home' %}?tag={{ tag.pk }}">{{ tag.name }}</a>{% if not forloop.last %}, {% endif %}
+            {% endfor %}
+        </p>
+    {% endif %}
     <hr>
     <div class="post-footer-row">
         <small>{{post.created_at}}</small>
